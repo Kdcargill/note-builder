@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<!-- Note Builder v1.0.0, built 2026-12-13. One file, works offline. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note Builder</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface-1: #ffffff;
+  --surface-2: #f1f1ee;
+  --border: #e3e3df;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #ececea;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-other: #b4b2a9;
+  --band: rgba(37, 125, 224, 0.14);
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --accent: #257de0;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --border: #2e2e2e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #2a2a2a;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-other: #5f5e5a;
+    --band: rgba(51, 140, 237, 0.2);
+    --accent: #338ced;
+  }
+}
+
+/* Color themes picked in Settings. "auto" (no data-theme) follows the device's light/dark setting above;
+   every other theme is always dark except Pastel (light). The five newer ones follow dark-mode research: dark gray rather than
+   pure black, off-white text, lighter surfaces for higher layers, softened accents, text >= 4.5:1,
+   bars >= 3:1, and dark text on the accent (--on-accent) so buttons pass contrast. */
+html[data-theme] { color-scheme: dark; }
+html[data-theme="classic-dark"] {
+  --bg: #111111; --surface-1: #191919; --surface-2: #222222; --border: #2e2e2e; --grid: #2a2a2a;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-other: #5f5e5a;
+  --band: rgba(51, 140, 237, 0.2); --accent: #338ced;
+}
+html[data-theme="graphite"] {
+  --bg: #0f1013; --surface-1: #17191e; --surface-2: #1f2229; --border: #2b2f38; --grid: #24272f;
+  --text-primary: #e8eaef; --text-secondary: #979eab;
+  --series-1: #6ea2ff; --series-2: #f08c5a; --series-3: #3cc4a4; --series-4: #e3b341; --series-5: #e27fb0; --series-other: #5a5f6a;
+  --band: rgba(110, 162, 255, 0.16);
+  --good: #4cc76e; --warning: #ebb94a; --serious: #ee8f5c; --critical: #f0676a; --accent: #6ea2ff; --on-accent: #0b1220;
+}
+html[data-theme="midnight"] {
+  --bg: #0b1020; --surface-1: #121a2c; --surface-2: #19233a; --border: #26324c; --grid: #1d273d;
+  --text-primary: #e6ecf8; --text-secondary: #93a2c0;
+  --series-1: #7ab4ff; --series-2: #f59a66; --series-3: #3fd0bd; --series-4: #f2c14e; --series-5: #ec8cc0; --series-other: #4e5a75;
+  --band: rgba(122, 180, 255, 0.16);
+  --good: #4fd6a0; --warning: #f2c14e; --serious: #f59a66; --critical: #f87878; --accent: #7ab4ff; --on-accent: #081223;
+}
+html[data-theme="evergreen"] {
+  --bg: #0c120f; --surface-1: #131b17; --surface-2: #1a251f; --border: #26352d; --grid: #1e2a24;
+  --text-primary: #e4efe8; --text-secondary: #93a89b;
+  --series-1: #4fd6a0; --series-2: #f0a061; --series-3: #6bb8ea; --series-4: #e6c75a; --series-5: #e48bb8; --series-other: #526159;
+  --band: rgba(79, 214, 160, 0.14);
+  --good: #4fd6a0; --warning: #e6c75a; --serious: #f0a061; --critical: #f07a72; --accent: #4fd6a0; --on-accent: #06140e;
+}
+html[data-theme="mocha"] {
+  --bg: #15120f; --surface-1: #1e1a16; --surface-2: #27221d; --border: #362f28; --grid: #2b2520;
+  --text-primary: #f1eae2; --text-secondary: #ab9f92;
+  --series-1: #8bbbe8; --series-2: #e3956a; --series-3: #6cc6a8; --series-4: #e3b85a; --series-5: #d993b8; --series-other: #61574d;
+  --band: rgba(139, 187, 232, 0.14);
+  --good: #82c784; --warning: #e3b85a; --serious: #e3956a; --critical: #ea6f66; --accent: #e3a46a; --on-accent: #1a1209;
+}
+html[data-theme="near-black"] {
+  --bg: #060607; --surface-1: #0f0f12; --surface-2: #19191d; --border: #27272d; --grid: #1d1d22;
+  --text-primary: #ececef; --text-secondary: #a1a1aa;
+  --series-1: #a598ff; --series-2: #f59466; --series-3: #45d0bd; --series-4: #ecc94b; --series-5: #ee8cc4; --series-other: #55555e;
+  --band: rgba(165, 152, 255, 0.16);
+  --good: #4ade80; --warning: #ecc94b; --serious: #f59466; --critical: #f87171; --accent: #a598ff; --on-accent: #120d2b;
+}
+/* Pastel: the one light theme. Soft cream, mint, sky blue and peach, with warm brown text (>= 4.5:1). */
+html[data-theme="pastel"] {
+  color-scheme: light;
+  --bg: #f9f3e3; --surface-1: #fffcf3; --surface-2: #f2ead5; --border: #e4d8ba; --grid: #ebe2cb;
+  --text-primary: #4a3d31; --text-secondary: #6b5e4f;
+  --series-1: #3d8cc8; --series-2: #d9693a; --series-3: #2e9470; --series-4: #b88310; --series-5: #cf5a90; --series-other: #c9bea6;
+  --band: rgba(61, 140, 200, 0.16);
+  --good: #2b7d4b; --warning: #a8770c; --serious: #c65c2c; --critical: #bb3c47; --accent: #22735f; --on-accent: #ffffff;
+  --radius: 16px;
+}
+/* Pastel dark: the same pastel mint, sky blue, peach and butter on a deep teal night, with cream text. */
+html[data-theme="pastel-dark"] {
+  --bg: #16201f; --surface-1: #1d2928; --surface-2: #253332; --border: #324240; --grid: #2a3836;
+  --text-primary: #f3ecdc; --text-secondary: #b3ab98;
+  --series-1: #8cc4f0; --series-2: #f4a988; --series-3: #7fd4ae; --series-4: #ecd27a; --series-5: #f0a3c6; --series-other: #5b6b68;
+  --band: rgba(140, 196, 240, 0.16);
+  --good: #86d6a0; --warning: #ecd27a; --serious: #f4a988; --critical: #f28b8b; --accent: #8fd8b8; --on-accent: #10241c;
+  --radius: 16px;
+}
+/* Ember: dark charcoal with a warm orange accent, teal-blue charts and green progress bars. */
+html[data-theme="ember"] {
+  --bg: #141414; --surface-1: #1c1c1c; --surface-2: #262626; --border: #313131; --grid: #272727;
+  --text-primary: #ededed; --text-secondary: #a3a3a3;
+  --series-1: #3a9fd0; --series-2: #f0743c; --series-3: #45b57a; --series-4: #e8b44a; --series-5: #e07fae; --series-other: #5c5c5c;
+  --band: rgba(58, 159, 208, 0.18);
+  --good: #4cc47f; --warning: #e8b44a; --serious: #f0743c; --critical: #ef6262; --accent: #f0743c; --on-accent: #1a0d05;
+}
+
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 28px 64px; }
+h1 { font-size: 28px; margin: 0; font-weight: 680; letter-spacing: -0.015em; }
+.muted { color: var(--text-secondary); }
+.page-head { margin-bottom: 22px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.card h2 { font-size: 15px; margin: 0 0 8px; font-weight: 640; }
+.btn { display: inline-block; font: inherit; font-size: 13.5px; padding: 6px 14px; border-radius: 8px; color: var(--text-primary);
+  border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); font-weight: 600; }
+.btn.quiet { background: none; color: var(--text-secondary); }
+.btn.quiet:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+@media (max-width: 820px) { main { padding: 16px 16px 48px; } }
+.app-top { display: flex; align-items: center; gap: 12px; padding: 10px 28px; border-bottom: 1px solid var(--border);
+  background: var(--surface-1); }
+.app-top .name { font-weight: 680; font-size: 16px; }
+.app-top .ver { font-size: 12px; color: var(--text-secondary); }
+.app-top .spacer { flex: 1; }
+.app-top select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-primary); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#howto { max-width: 1100px; margin: 16px auto 0; }
+#howto ul { margin: 6px 0 0; padding-left: 20px; } #howto li { margin: 4px 0; }
+@media (max-width: 820px) { .app-top { padding: 10px 16px; } #howto { margin: 12px 16px 0; } }
+
+</style>
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
+<style>
+/* Note builder: an editable opening sentence, plus checkable phrases grouped by therapy category.
+   Everything stays in this browser: nothing is sent anywhere. Item data is in items.js. */
+.crumb{font-size:13px;color:var(--accent);text-decoration:none}.crumb:hover{text-decoration:underline}
+.nb{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.nb{grid-template-columns:1fr}}
+.nb-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:900px){.nb-side{position:static}}
+.nb textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);resize:vertical}
+.nb textarea:focus,.nb input:focus,.nb select:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:1px}
+#base{min-height:90px}#out{min-height:220px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .grow{flex:1}
+.nb label.small,.nb .small{font-size:12.5px;color:var(--text-secondary)}
+.nb select,.nb input[type=text],.nb input[type=search]{font:inherit;font-size:13.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text-primary)}
+.warn{color:var(--warning);font-size:12.5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:200px}
+.cats{display:flex;flex-direction:column;gap:10px}
+details.cat{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius)}
+details.cat>summary{cursor:pointer;padding:12px 16px;font-weight:620;display:flex;gap:10px;align-items:center;list-style:none}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary::before{content:"›";display:inline-block;transition:transform .15s;color:var(--text-secondary)}
+details.cat[open]>summary::before{transform:rotate(90deg)}
+.cat .count{margin-left:auto;font-size:12px;font-weight:600;background:var(--accent);color:var(--on-accent,#fff);border-radius:99px;padding:1px 8px}
+.cat .count:empty{display:none}
+.cat .kind{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.cat-body{padding:0 16px 14px}
+.lead{display:flex;gap:8px;align-items:center;margin:0 0 8px}.lead input{flex:1}
+.cat h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);margin:12px 0 4px}
+.items{columns:2 300px;column-gap:18px}
+.it{break-inside:avoid;display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;font-size:14px;line-height:1.45}
+.it:hover{background:var(--surface-2)}
+.it.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.it input[type=checkbox]{margin-top:3px;accent-color:var(--accent);flex:none}
+.it .txt{flex:1;cursor:pointer}
+.it .slot{color:var(--text-secondary);font-style:italic}
+.it input.fill{font-size:13px;padding:2px 6px;min-width:120px;width:auto;max-width:100%;border-radius:6px}
+.it .del{background:none;border:0;color:var(--text-secondary);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px}
+.it .del:hover{color:var(--critical)}
+.it.mine .txt::after{content:" (yours)";font-size:11.5px;color:var(--text-secondary)}
+.add{display:flex;gap:8px;margin-top:10px}.add input{flex:1}
+.hide{display:none!important}
+.empty{padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<header class="app-top">
+  <span class="name">Note Builder</span><span class="ver">v1.0.0</span>
+  <span class="spacer"></span>
+  <button class="btn quiet" id="howBtn" aria-expanded="false" aria-controls="howto">How it works</button>
+  <label><span class="vh">Color theme</span>
+    <select id="themeSel" aria-label="Color theme">
+      <option value="auto">Automatic</option><option value="classic-dark">Classic dark</option>
+      <option value="graphite">Graphite</option><option value="midnight">Midnight</option>
+      <option value="evergreen">Evergreen</option><option value="mocha">Mocha</option>
+      <option value="near-black">Near black</option><option value="pastel">Pastel</option><option value="pastel-dark">Pastel dark</option><option value="ember">Ember</option>
+    </select></label>
+</header>
+<div class="card hide" id="howto">
+  <h2>How it works</h2>
+  <ul>
+    <li><b>Opening:</b> write the start of your note once; it's remembered. <b>Default</b> puts the original back. End it with a comma and ticked phrases continue its list.</li>
+    <li><b>Tick</b> what happened in session. Most phrases are added to the opening in the order you tick them; Psychoeducation, Approaches introduced, Clinician actions and Service framework make their own sentence (change its start in <b>Starts with</b>); the rest are whole sentences.</li>
+    <li><b>Blanks:</b> ticking an item with a blank opens a small box. Anything left empty shows as ___.</li>
+    <li><b>Copy note</b>, paste it into your records, then <b>Start fresh</b> for the next one (Undo appears for a few seconds).</li>
+    <li><b>Add your own</b> items at the bottom of any category (type ... for a blank).</li>
+    <li><b>Private:</b> this file never connects to the internet. Your opening, Starts with boxes and own items are saved in this browser on this PC; ticks and blanks are never saved. Don't put client names in your own items.</li>
+  </ul>
+</div>
+<script>
+document.getElementById("howBtn").onclick=function(){var h=document.getElementById("howto"),open=h.classList.toggle("hide")===false;
+  this.setAttribute("aria-expanded",open)};
+</script>
+<main>
+  <section class="page-head">
+        <h1>Note builder</h1>
+    <p class="muted">Write the opening once, tick what happened in session, copy the note. Everything stays in this browser.</p>
+  </section>
+  <div class="nb">
+    <div class="nb-side">
+      <div class="card">
+        <div class="row"><h2 class="grow" style="margin:0">Opening</h2><button class="btn quiet" id="resetBase" title="Put back the default opening">Default</button></div>
+        <p class="small" style="margin:4px 0 8px">Ticked phrases are added to the end of this. End it with a comma to continue its list.</p>
+        <textarea id="base" spellcheck="true" aria-label="Opening sentence"></textarea>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Note</h2>
+          <label class="small">Layout <select id="fmt"><option value="para">Paragraph</option><option value="lines">One sentence per line</option><option value="bullets">Bullets</option></select></label></div>
+        <textarea id="out" readonly aria-label="Finished note"></textarea>
+        <div id="blanks" class="warn"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="copy">Copy note</button>
+          <button class="btn" id="clear" title="Untick everything and empty the blanks for the next note">Start fresh</button>
+          <span class="small" id="copied" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Search all items…" aria-label="Search items">
+        <label class="small"><input type="checkbox" id="onlyOn"> Ticked only</label>
+        <button class="btn" id="clear2" title="Untick everything and empty the blanks for the next note">Start fresh</button>
+        <button class="btn quiet" id="openAll">Open all</button>
+        <button class="btn quiet" id="closeAll">Close all</button>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="card empty muted hide" id="none">Nothing matches.</div>
+    </div>
+  </div>
+  <datalist id="stressors"></datalist>
+</main>
+<script>
+// Note builder items, grouped by therapy category.
+// kind: "phrase"   – joined onto the end of the opening sentence ("…, a, b, and c.")
+//       "lead"     – ticked items make their own sentence after an editable lead ("Therapist introduced a and b.")
+//       "sentence" – each ticked item is its own sentence.
+// In an item, … is a blank to fill in, {text} a blank already filled with text you can change. "## Heading" starts a subgroup.
+const CATS = [
+{id:"explore", name:"Exploration & insight", kind:"phrase", items:[
+ "exploring thoughts and feelings about …",
+ "exploring and processing thoughts and feelings",
+ "exploring past experiences related to …",
+ "exploring connections between …",
+ "exploring barriers",
+ "exploring personal beliefs regarding …",
+ "exploring triggers",
+ "exploring core beliefs",
+ "exploring fears",
+ "exploring ambivalence",
+ "exploring shame",
+ "exploring guilt",
+ "exploring stigma",
+ "exploring internalized beliefs about mental health",
+ "exploring dreams and the impact waking life may have on them",
+ "engaging client in researching/exploring …",
+ "gaining insight into unconscious processes",
+ "gaining insight into patterns",
+ "examining self-defeating behaviors",
+ "confronting uncomfortable truths",
+ "acknowledging sense of grandiosity",
+ "acknowledging discrepancy between …",
+ "acknowledging patterns of avoidance",
+]},
+{id:"express", name:"Expressing, verbalizing & processing emotions", kind:"phrase", items:[
+ "## Expressing",
+ "expressing concerns about …",
+ "expressing satisfaction with …",
+ "expressing confusion regarding …",
+ "expressing hopes for …",
+ "expressing fears about …",
+ "expressing difficulty with …",
+ "expressing resistance",
+ "expressing feelings of grief",
+ "## Verbalizing",
+ "verbalizing progress made since last session",
+ "verbalizing feelings of overwhelm",
+ "verbalizing symptoms experienced",
+ "verbalizing instances of success",
+ "verbalizing difficulties faced",
+ "verbalizing struggles with …",
+ "verbalizing hopelessness",
+ "## Sharing and processing",
+ "sharing personal stories",
+ "sharing emotional experiences",
+ "sharing coping strategies",
+ "articulating emotional vulnerabilities",
+ "addressing unresolved feelings",
+ "processing feelings of …",
+ "processing uncomfortable emotions",
+ "validating and processing emotions and thoughts related to recent stressors",
+ "support and validation",
+]},
+{id:"identify", name:"Identifying & assessing", kind:"phrase", items:[
+ "identifying goals for …",
+ "identifying triggers of …",
+ "identifying {anger / depression / anxiety / sadness} triggers",
+ "identifying patterns in …",
+ "identifying strengths of …",
+ "identifying coping mechanisms for …",
+ "identifying struggles with …",
+ "identifying past experiences with …",
+ "identifying root of …",
+ "identifying a connection between …",
+ "identifying maladaptive behaviors",
+ "identifying underlying emotions to client's reported thoughts",
+ "identifying social stressors",
+ "identifying ways mental health symptoms impact functioning and relationships",
+ "functional analysis of symptoms",
+ "exploring possible factors contributing to changes in outcome measure scores",
+ "exploring possible factors contributing to the increase in PHQ-9 and GAD-7 scores",
+]},
+{id:"cbt", name:"Cognitive (CBT) work", kind:"phrase", items:[
+ "cognitive reframing",
+ "reframing thoughts",
+ "identifying cognitive distortions",
+ "identifying and challenging cognitive distortions",
+ "confronting cognitive distortions",
+ "challenging thinking errors",
+ "challenging rigid thinking patterns",
+ "examining irrational beliefs",
+ "recognizing and challenging irrational thoughts",
+ "utilizing a worksheet to identify automatic thoughts",
+ "exploring cognitive biases",
+ "exploring thinking patterns that impact anxiety",
+ "exploring thoughts-emotions-behaviors",
+ "investigating thought-feeling-behavior interactions",
+ "reflecting on unhelpful thought patterns",
+ "discussing the impact thinking \"I should\" or \"I need to\" has on mood and self-talk",
+ "reassessing personal assumptions",
+ "restructuring negative self-schemas",
+ "consolidation of cognitive restructuring",
+ "practicing cognitive defusion",
+ "practicing cognitive flexibility",
+ "identifying additional possibilities",
+ "positive self-talk",
+ "exploring how client's interpretation of a prompting event changes the emotional response",
+]},
+{id:"emotion", name:"Emotion regulation & distress tolerance (DBT)", kind:"phrase", items:[
+ "emotional awareness",
+ "identifying emotional regulation skills",
+ "identifying the function of their emotions",
+ "strengthening distress management ability",
+ "enhancing emotional intelligence",
+ "broadening understanding of emotional landscape",
+ "demonstrating resilience in facing emotions",
+ "exploring nervous system regulation strategies",
+ "finding humor in distress",
+]},
+{id:"body", name:"Mindfulness, body & relaxation", kind:"phrase", items:[
+ "mindfulness techniques",
+ "engaging client in a mindfulness exercise",
+ "relaxation strategies",
+ "identifying relaxation skills",
+ "breathing techniques",
+ "grounding exercises",
+ "experiential focusing",
+ "exploring body awareness",
+ "exploring mind-body connection",
+ "connecting physical sensations to emotional states",
+]},
+{id:"coping", name:"Coping & behavioral skills", kind:"phrase", items:[
+ "## Coping",
+ "increasing coping skills repertoire",
+ "reassessing existing coping strategies",
+ "recognizing coping skills",
+ "discussing coping skills",
+ "identifying healthy coping skills for anxiety and depression",
+ "planning ahead to cope with stressors",
+ "recognizing circle of control",
+ "finding things to look forward to",
+ "## Behavioral activation and problem solving",
+ "setting goals for behavioral activation",
+ "strengths-based behavioral activation",
+ "creating a behavioral monitoring chart",
+ "problem-solving strategies",
+ "applying problem-solving steps to …",
+ "identifying pros and cons",
+ "encouraging positive decision making skills",
+ "## Skills practice",
+ "assertiveness skills",
+ "social skills",
+ "implementing boundaries",
+ "implementing new communication techniques",
+ "encouraging client to practice skills in session",
+ "roleplaying",
+ "engaging in collaborative play",
+ "## Self-care",
+ "acknowledging importance of self-care",
+ "exploring ways to increase self-care",
+ "identifying the negative impact lack of self-care has on wellness",
+ "attending to {physical / mental / emotional / social / spiritual} needs",
+ "establishing healthier work-life balance",
+]},
+{id:"relate", name:"Relationships, attachment & family", kind:"phrase", items:[
+ "## Relationships",
+ "interpersonal conflict",
+ "interpersonal dynamics and patterns",
+ "expectations and roles in relationships",
+ "exploring relationship dynamics",
+ "exploring relationship dynamics and communication",
+ "exploring interpersonal dynamics",
+ "exploring thoughts and beliefs about relationship with …",
+ "identifying relationships with …",
+ "problem-solving barriers to communication",
+ "considering others' possible perspectives and intentions",
+ "exploring the impact of choices on others",
+ "processing complications in people pleasing and code switching",
+ "## Attachment",
+ "attachment needs, patterns, and fears",
+ "exploring attachment needs",
+ "identifying attachment style of …",
+ "connecting relationship dynamics to attachment styles",
+ "## Family",
+ "exploring family dynamics",
+ "exploring communication with family",
+ "processing family conflicts",
+ "processing familial concerns",
+ "discussing belief system about family and client's role in the family system",
+ "processing avenues of familial expansion",
+ "discussing their family building journey",
+]},
+{id:"parent", name:"Parenting & caregiving", kind:"phrase", items:[
+ "identifying skills and interventions client has implemented since last session",
+ "exploring possible triggers that impact child's emotional regulation ({unplanned changes, unstructured time, transitions, and sensory overload})",
+ "problem-solving strategies client can utilize ({task pairing, prepping for how to handle unexpected changes})",
+ "processing feelings of guilt over getting overwhelmed when child is struggling with emotional dysregulation",
+ "discussing the positive impact limits on child's electronics use have had",
+ "recognizing executive functioning skills child struggles with ({organization, time management, planning and prioritizing})",
+]},
+{id:"trauma", name:"Trauma & past experiences", kind:"phrase", items:[
+ "processing traumatic experiences",
+ "processing impact of childhood experiences",
+ "impact of past experiences",
+ "adverse childhood experiences",
+ "trauma-related symptoms including …",
+ "origin of client stress response",
+ "context and history of current beliefs and behaviors",
+ "reflecting on impact of past events",
+ "reflecting on hardships in client's life",
+ "connecting current symptoms to past experiences",
+ "connecting emotions to specific situations",
+ "connecting behavior patterns to underlying beliefs",
+ "processing past therapy experiences",
+]},
+{id:"identity", name:"Identity, values & meaning", kind:"phrase", items:[
+ "## Identity and self",
+ "exploration of self-concept",
+ "exploration of identity",
+ "processing aspects of identity",
+ "developmentally appropriate identity exploration",
+ "identity-related core beliefs and cognitions",
+ "external and internal barriers to disclosure",
+ "creating their own identity apart from being a parent and spouse",
+ "exploring personality traits",
+ "processing relationship with self",
+ "processing struggles with imposter syndrome",
+ "embracing acceptance of self",
+ "cultivating self-compassion",
+ "## Values",
+ "personal values",
+ "articulating personal values",
+ "exploration of values",
+ "exploration of ways to tangibly align with values",
+ "family of origin beliefs and values",
+ "## Meaning and the future",
+ "processing existential dread/fear",
+ "exploring experiences that increase existential fears",
+ "processing a change in their vision for the future",
+ "exploring their dreams for the future",
+ "processing future planning",
+]},
+{id:"health", name:"Health, transitions & resources", kind:"phrase", items:[
+ "## Health",
+ "exploration of health concerns",
+ "processing a medical concern",
+ "exploration of upcoming medical procedure",
+ "processing unexpected health outcomes",
+ "processing fear around unexpected health changes",
+ "exploring fear around accessing necessary medical care",
+ "## Transitions and resources",
+ "processing transitions",
+ "exploring and resourcing around upcoming travel",
+ "exploring lack of essential resources",
+ "processing lack of resources",
+ "exploring avenues to increase external safety",
+ "## Stressors and context (legal, systemic)",
+ "impact of external stressors on current symptoms",
+ "role of current behaviors in maintaining current mood",
+ "context and history of client behaviors",
+ "wider systemic considerations",
+]},
+{id:"growth", name:"Strengths, growth & progress", kind:"phrase", items:[
+ "## Reflecting",
+ "reflecting on past successes",
+ "reflecting on personal growth",
+ "reflecting on challenges overcome",
+ "discussing challenges and successes",
+ "reviewing progress towards treatment goals",
+ "## Acknowledging and recognizing",
+ "acknowledging areas for improvement",
+ "acknowledging progress towards goals",
+ "acknowledging personal responsibility in treatment",
+ "acknowledging benefits of therapy",
+ "recognizing personal achievements",
+ "recognizing growth in self-awareness",
+ "expressing gratitude for personal growth",
+ "identifying personal strengths",
+ "identifying positives",
+ "exploring a strengths-based perspective",
+ "## Building",
+ "demonstrating willingness to take responsibility",
+ "demonstrating willingness to continue working on …",
+ "demonstrating resilience in handling setbacks",
+ "embracing process of change",
+ "strengthening confidence",
+ "cultivating growth mindset",
+]},
+{id:"adhd", name:"ADHD, executive functioning, school & work", kind:"phrase", items:[
+ "exploring strategies to help manage symptoms of ADHD",
+ "problem-solving strategies to manage symptoms of ADHD",
+ "discussing pros and cons of engaging in tasks requiring sustained mental effort",
+ "planning out how to use organization and time management skills",
+ "identifying music to play while studying or doing schoolwork to better focus",
+ "recognizing the difference between postponing and avoiding worry/decisions",
+ "identifying specific triggers for each type of motivation",
+ "exploring academic accommodation resources",
+ "identifying social strengths and struggles",
+ "exploring social skills groups in the area",
+ "preventing/addressing unintentionally coming off as demeaning to others",
+ "identifying skills",
+ "exploring job resources",
+]},
+{id:"psyed", name:"Psychoeducation", kind:"lead", lead:"Therapist provided psychoeducation on", items:[
+ "## Conditions and symptoms",
+ "the panic cycle", "depressive episodes", "manic episodes", "affective disorders", "addiction",
+ "the impact of trauma", "trauma responses", "developmental impacts of trauma on the brain", "window of tolerance",
+ "stages of grief", "impact mental health has on functioning", "relapse and early signs of relapse",
+ "ADHD and sensory struggles", "social struggles and ASD", "strategies for managing symptoms of ADHD",
+ "## Thoughts (cognitive)",
+ "cognitive distortions", "thinking errors", "thought reframing", "self-talk", "Socratic questioning",
+ "5 questions to challenge thoughts", "5 rules of rational thinking",
+ "strategies to change thoughts ({generating alternative explanations for an event, evaluating the evidence for or against a thought, identifying the advantages and disadvantages of keeping versus changing a thought, thought stopping, and thought replacement})",
+ "downward and upward spirals of thoughts", "objectively observing thoughts/emotions", "postponing worry",
+ "circle of control", "identifying additional possibilities", "the positives of considering other perspectives",
+ "considering pros and cons", "affirmations",
+ "## Emotions, mindfulness and the body",
+ "emotional regulation", "emotional awareness", "demonstrating emotional regulation skills",
+ "emotion identification and releasing anger from the body", "anger versus aggression", "stress management",
+ "mindfulness", "mindfulness skills", "Wise Mind", "radical acceptance", "willing vs. willful",
+ "nervous system regulation", "sensory regulation", "sensory relaxation skills",
+ "use of sensory tools as a coping skill to increase emotional regulation",
+ "utilizing coping skills to release energy from the body to decrease anxiety",
+ "relaxation skills and guided imagery", "coping skills", "strategies to improve mood",
+ "redirecting conversation when triggered", "giving up versus taking a break",
+ "## Relationships and family",
+ "healthy boundaries", "healthy family boundaries", "boundary setting", "boundaries and expectations",
+ "communication styles", "assertiveness skills", "assertive communication with support system",
+ "Fair Fighting Rules", "relationship dynamics", "family dynamics", "codependency", "helping versus enabling",
+ "insecure attachment and building secure attachment", "love languages", "parenting styles",
+ "the impact of early developmental relationships with parents on adult relationships",
+ "activities/behaviors to improve connection and overall quality of romantic relationships",
+ "social skills", "social skills and empathy",
+ "preventing/addressing/apologizing for unintentionally coming off as demeaning to others",
+ "## Self, motivation and values",
+ "values work", "confidence building", "self-advocacy", "advocacy", "personal accountability",
+ "positive decision making skills", "goal setting", "constructive use of time", "personality traits",
+ "strategies for improving motivation",
+ "types of motivation ({pressure (interpersonal, time, financial), interests/passions, competition, novelty, and humor})",
+ "skills versus interests",
+ "## School, work and executive functioning",
+ "executive functioning skills", "organization skills", "time management skills",
+ "procrastination versus prioritization",
+ "procrastination and coping skills ({sub-tasks, chunks of time, planning ahead})",
+ "study skills ({reducing/eliminating distractions, breaking tasks into smaller steps, timed work sessions})",
+ "music to boost focus", "learning and teaching styles", "academic accommodation resources",
+ "resources for student support services and accommodations", "resume building skills",
+]},
+{id:"introduced", name:"Approaches introduced", kind:"lead", lead:"Therapist introduced", items:[
+ "cognitive-behavioral techniques",
+ "solution-focused approaches",
+ "psychoanalytic concepts",
+ "Acceptance and Commitment Therapy (ACT)",
+ "Dialectical Behavior Therapy (DBT)",
+ "mind-body interventions",
+ "narrative therapy techniques",
+ "Yoga Nidra/body awareness",
+ "mindfulness meditation",
+ "the concept of Wise Mind",
+ "Internal Family Systems (parts of self)",
+]},
+{id:"therapist", name:"Therapist interventions", kind:"sentence", note:"Text in a box after ticking is filled in for you; change it to fit the session.", items:[
+ "## Assessing and reviewing",
+ "Therapist assessed client's {social support, self-care, coping strategies, risk}",
+ "Therapist assessed client's {level of motivation, willingness to engage, risk}",
+ "Therapist reviewed with client {treatment goals, progress notes, homework}",
+ "Therapist discussed with client {therapeutic homework, progress on goals}",
+ "Therapist provided feedback on {strengths observed, areas for growth}",
+ "Therapist reflected on {therapeutic interventions, personal biases}",
+ "## Supporting and encouraging",
+ "Therapist supported client in {identifying emotions, building resilience}",
+ "Therapist guided client in {setting boundaries, exploring values}",
+ "Therapist encouraged client to {practice self-compassion, challenge perfectionism}",
+ "Therapist encouraged client to {celebrate victories, reflect on growth}",
+ "Therapist encouraged client to explore {supportive relationships, peer support}",
+ "Therapist encouraged client to {seek community resources, engage in volunteer work}",
+ "Therapist acknowledged client's {efforts, vulnerability, dedication}",
+ "Therapist acknowledged client's {social anxiety, relationship building}",
+ "Therapist reinforced client's {efforts in therapy, progress made}",
+ "Therapist empowered client to {advocate for needs, make informed decisions}",
+ "Therapist utilized active listening to help client {feel heard, express thoughts}",
+ "## Discussing and educating",
+ "Therapist provided education on {emotional regulation, boundaries}",
+ "Therapist discussed the importance of {self-advocacy, resilience, flexibility}",
+ "Therapist discussed the impact of {family dynamics, cultural influences}",
+ "Therapist discussed the impact of {media consumption, technology use}",
+ "Therapist discussed the impact of {multicultural factors, systemic influences}",
+ "Therapist addressed the impact of {trauma on mental health, triggers}",
+ "Therapist discussed client's {rumination patterns, catastrophizing}",
+ "Therapist addressed client's {coping with life transitions, building resilience}",
+ "Therapist discussed with client {strategies for managing resistance}",
+ "Therapist discussed with client {therapeutic process, collaborative decision making}",
+ "Therapist discussed with client {building self-compassion, self-care practices}",
+ "Therapist discussed with client {importance of consistency, medication adherence}",
+ "Therapist discussed with client {termination of therapy, gradual reduction}",
+ "## Modalities and techniques",
+ "Therapist employed cognitive-behavioral techniques to {identify irrational thoughts}",
+ "Therapist used motivational interviewing to {enhance motivation for change}",
+ "Therapist applied mindfulness-based interventions to {improve present-moment awareness}",
+ "Therapist implemented psychodynamic approaches to {explore unconscious processes}",
+ "Therapist utilized exposure therapy techniques to {gradually desensitize client}",
+ "Therapist employed dialectical behavior therapy (DBT) skills training",
+ "Therapist used solution-focused therapy techniques to {identify strengths}",
+ "Therapist implemented family systems interventions to {explore family dynamics}",
+ "Therapist utilized psychoeducation to {inform client about conditions}",
+ "Therapist used narrative therapy techniques to {help client explore personal stories}",
+ "Therapist implemented relaxation strategies ({progressive muscle relaxation, deep breathing})",
+ "Therapist facilitated group therapy sessions to {encourage peer support}",
+]},
+{id:"bypresentation", name:"Interventions by presentation", kind:"sentence", note:"Blanks suggest common symptoms and stressors as you type.", items:[
+ "## Anxiety and depression",
+ "Worked to build therapeutic alliance by validating …",
+ "Clarified goals for improving …",
+ "Encouraged social support to counter …",
+ "Challenged assumptions about …",
+ "Identified negative thoughts surrounding …",
+ "Reframed thoughts about …",
+ "Explored alternative perspectives regarding …",
+ "Confronted limiting beliefs about …",
+ "Rehearsed problem-solving strategies to address …",
+ "Practiced coping strategies to manage …",
+ "Identified distraction techniques for interrupting …",
+ "Formulated behavioral strategies to improve …",
+ "Reinforced self-care routines to address …",
+ "Modeled positive self-talk to confront …",
+ "Taught emotional regulation skills to improve …",
+ "Rehearsed relaxation techniques to reduce …",
+ "Fostered acceptance and increased tolerance of …",
+ "Practiced mindfulness techniques to better tolerate …",
+ "Coached techniques for remaining present when …",
+ "Encouraged non-judgmental awareness of …",
+ "Developed insight into …",
+ "Explored past experiences underlying …",
+ "Examined defense mechanisms contributing to …",
+ "Explored connections between …",
+ "## ADHD",
+ "Rehearsed strategies for redirecting attention",
+ "Reframed thought patterns contributing to procrastination",
+ "Practiced active listening to improve communication",
+ "Encouraged time-blocking strategies to help increase productivity",
+ "Built behavioral routines around common household chores",
+ "Modeled strategies for breaking down complex tasks and prioritizing component steps",
+ "Encouraged use of visual reminders to reduce absentmindedness",
+ "Coached client to set alarms and reminders to improve time management",
+ "Explored tools to improve organization, including checklists and daily schedules",
+ "Rehearsed monitoring techniques to promote self-awareness",
+ "Formulated strategies to externalize and delay distractions (e.g., jotting down unnecessary thoughts)",
+ "Used relaxation techniques to reduce restless hyperactivity",
+ "Taught mindfulness strategies to help decrease impulsivity",
+ "## Mania and psychosis",
+ "Identified psychological triggers for {mania/paranoid thinking}",
+ "Rehearsed perspective-taking strategies to strengthen reality-testing",
+ "Encouraged social engagement to support community functioning",
+ "Formulated behavioral routines to limit symptom triggers",
+ "Redirected excessive energy to productive tasks",
+ "Explored the benefits and downsides of client's fixed false beliefs",
+ "Practiced distraction techniques for reducing distress from auditory hallucinations",
+ "Developed insight into needs for safety underlying paranoid thinking",
+]},
+{id:"clinician", name:"Clinician actions", kind:"lead", lead:"Clinician", items:[
+ "actively listened",
+ "allowed client to openly express …",
+ "acknowledged client's need for improvement in …",
+ "asked client to be mindful of …",
+ "asked exploratory, Socratic, open-ended, and feelings-related questions regarding …",
+ "assessed client's mood by asking questions about …",
+ "assisted client in …",
+ "brought to client's attention …",
+ "checked in with client",
+ "clarified the expectations for …",
+ "collaborated with client on …",
+ "congratulated client",
+ "continually checked for appropriateness during …",
+ "demonstrated patience around …",
+ "directed client …",
+ "discussed client's current behavior, coping skills, triggers, and treatment plan",
+ "empathized with …",
+ "encouraged client to {express feelings / use mindfulness / make alternative behavioral choices}",
+ "engaged in a feelings-related conversation",
+ "established clear boundaries",
+ "explicitly stated and had client repeat for clarity",
+ "explored client's underlying feelings about …",
+ "expressed concern about client's {words / actions / behaviors}",
+ "facilitated a conversation between …",
+ "followed up on …",
+ "granted client's request …",
+ "guided client in a role play so client could experience different outcomes",
+ "helped client achieve goal #… by …",
+ "helped client create a behavioral contract",
+ "identified triggers, coping skills, and boundaries",
+ "informed client …",
+ "initially used planned ignoring so as not to positively reinforce the negative behavior, then …",
+ "isolated client from the situation and used active listening to …",
+ "made plans for client's next interaction",
+ "modeled various reactions to …",
+ "identified and encouraged replacement behaviors such as …",
+ "provided psychoeducation about …",
+ "created behavior plans for …",
+ "developed functional skills such as … to address impairment(s) including …",
+ "provided collateral consultation to … about …",
+ "referred client to medication resources",
+ "offered support and grounding skills",
+]},
+{id:"framework", name:"Service framework", kind:"lead", lead:"Services were", items:[
+ "provided within a child and family centered framework",
+ "strengths based",
+ "family focused",
+ "needs driven",
+ "focused on skills building",
+ "focused on building trust",
+ "focused on encouraging transparency",
+ "focused on sustainability",
+ "aimed at promoting permanency and stability",
+ "aimed at promoting well-being",
+ "aimed at reducing symptoms including …",
+]},
+{id:"session", name:"Session flow & progress", kind:"sentence", items:[
+ "## Session flow",
+ "Client was able to follow up on the recommendations, experiments, and homework from previous session(s), including …",
+ "Therapist gathered information regarding current stressors",
+ "Therapist reviewed prior therapy session",
+ "Updated symptoms/behaviors include …",
+ "Client wanted to focus the session on …",
+ "Therapist checked in with client on current mood/motivation",
+ "Therapist explored client's thoughts throughout session",
+ "Therapist explored client's feelings throughout session",
+ "Therapist used cues to refer to past psychoeducation",
+ "Therapist assessed client's progress",
+ "## Client presentation",
+ "Client demonstrated increased awareness of thought patterns contributing to distress",
+ "Client reports understanding of triggers and their impact on behavior",
+ "Client connected current emotional responses to past experiences with minimal prompting",
+ "Client appeared dysregulated and struggled to process underlying emotions. Clinician offered support and grounding skills",
+ "Client reports increased symptoms of anxiety including {sleep disturbances, rumination, and excess worry} related to recent stressors and explored the impact on mood and behaviors",
+ "## Progress",
+ "Progress: in progress, education reviewed during session",
+ "Progress: in progress, education provided during session",
+ "Progress: progressing per client report",
+]},
+{id:"starters", name:"Ready-made sentences", kind:"sentence", items:[
+ "Client processed thoughts and feelings following a medical procedure",
+ "Client processed psychosocial stressors and focused on resiliency",
+ "Client processed interpersonal relationships and practiced boundary setting",
+ "Client processed current psychosocial stressors and practiced boundary setting",
+ "Client discussed current life stressor and emotions associated. Therapist provided necessary resources and referrals for support",
+ "Client reflected on thoughts and feelings regarding identity",
+ "Clinician and client discussed identity-related experiences and family dynamics",
+ "Clinician referred client to medication resources",
+]},
+{id:"safety", name:"Risk & safety statement", kind:"sentence", items:[
+ "In the course of this encounter, there was no objective or subjective evidence that the individual participating in this encounter is at imminent risk of physical harm to themself or to others. The client was provided with specific instructions as to contacting the clinician via phone or portal message, if necessary, prior to the next scheduled encounter. The client was advised that in the event of an imminent risk of harm to self or others, any and all concerned parties should immediately call 911 for emergency services",
+]},
+];
+
+// Suggestions offered in every blank.
+const STRESSORS = [
+ "feelings of loss","depression","loneliness","barriers to wellness","work-related stressors","relationship conflicts",
+ "self-critical thinking","feelings of helplessness","academic pressures","emotional distress","anxious overthinking",
+ "social engagement","poor sleep","feelings of guilt","distress intolerance","heightened reactivity","uncomfortable feelings",
+ "irritability","worrying about the future","negative thinking","fears of failure","current relationship issues",
+ "avoidant behavior","anxiety and physical health",
+];
+
+</script>
+<script>
+const DEFAULT_BASE="Client actively engaged in the practice of emotional awareness, processing emotions and thoughts related to recent stressors,";
+const KEY="noteBuilder.v1";
+let S={base:DEFAULT_BASE,fmt:"para",leads:{},mine:{},open:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Ticks live only for this page visit (they may name client details); the opening, leads and your own items are saved.
+const sel=new Map(); let seq=0;   // key -> {order, vals:[], cat, text}
+
+// "…" is an empty blank, {text} a blank filled in with text you can change.
+const SLOT=/\{([^}]*)\}|…/g;
+function parse(t){const parts=[];let i=0,m;SLOT.lastIndex=0;
+  while((m=SLOT.exec(t))){if(m.index>i)parts.push(t.slice(i,m.index));parts.push({def:m[1]||""});i=SLOT.lastIndex}
+  if(i<t.length)parts.push(t.slice(i));return parts}
+function fill(t,vals){let n=0;return parse(t).map(p=>typeof p=="string"?p:((vals[n++]||"").trim()||"___")).join("").replace(/\s+/g," ").trim()}
+
+function allCats(){return CATS.map(c=>({...c,items:[...c.items,...(S.mine[c.id]||[]).map(t=>({t,mine:true}))]}))}
+
+function render(){
+  const box=$("cats");box.innerHTML="";
+  for(const c of allCats()){
+    const d=document.createElement("details");d.className="cat";d.dataset.cat=c.id;d.open=!!S.open[c.id];
+    const kind={phrase:"added to the opening",lead:"own sentence",sentence:"whole sentences"}[c.kind];
+    let h=`<summary>${esc(c.name)} <span class="kind">· ${kind}</span><span class="count"></span></summary><div class="cat-body">`;
+    if(c.kind=="lead")h+=`<div class="lead"><label class="small" for="lead-${c.id}">Starts with</label><input type="text" id="lead-${c.id}" data-lead="${c.id}" value="${esc(S.leads[c.id]??c.lead)}"></div>`;
+    if(c.note)h+=`<p class="small" style="margin:0 0 6px">${esc(c.note)}</p>`;
+    h+=`<div class="items">`;
+    for(const it of c.items){
+      const t=typeof it=="string"?it:it.t, mine=typeof it!="string";
+      if(t.startsWith("## ")){h+=`</div><h3>${esc(t.slice(3))}</h3><div class="items">`;continue}
+      const key=c.id+"|"+t;
+      h+=`<div class="it${mine?" mine":""}" data-key="${esc(key)}" data-search="${esc(t.toLowerCase())}"><input type="checkbox" aria-label="${esc(t)}"><span class="txt">${slotHTML(t,key)}</span>${mine?`<button class="del" title="Remove your item" aria-label="Remove">×</button>`:""}</div>`;
+    }
+    h+=`</div><form class="add"><input type="text" placeholder="Add your own to ${esc(c.name)}… (use … for a blank)"><button class="btn">Add</button></form></div>`;
+    d.innerHTML=h;box.appendChild(d);
+  }
+  box.querySelectorAll(".items").forEach(x=>{if(!x.children.length)x.remove()});
+  refresh();
+}
+function slotHTML(t,key){const s=sel.get(key);let n=0;
+  return parse(t).map(p=>{if(typeof p=="string")return esc(p);const i=n++;
+    if(!s)return `<span class="slot">${esc(p.def||"…")}</span>`;
+    return `<input class="fill" type="text" list="stressors" data-i="${i}" value="${esc(s.vals[i]??"")}" placeholder="fill in" size="${Math.max(10,(s.vals[i]||"").length+2)}">`}).join("")}
+
+function catOf(key){return key.slice(0,key.indexOf("|"))}
+function toggle(row,on){
+  const key=row.dataset.key,t=key.slice(key.indexOf("|")+1);
+  if(on){sel.set(key,{order:++seq,vals:parse(t).filter(p=>typeof p!="string").map(p=>p.def),cat:catOf(key),text:t})}
+  else sel.delete(key);
+  row.querySelector(".txt").innerHTML=slotHTML(t,key);
+  if(on){const f=row.querySelector("input.fill");if(f&&!f.value)f.focus()}
+  refresh();
+}
+
+function listJoin(a,forceAnd){if(!a.length)return"";if(a.length==1)return(forceAnd?"and ":"")+a[0];
+  if(a.length==2&&!forceAnd)return a[0]+" and "+a[1];return a.slice(0,-1).join(", ")+", and "+a[a.length-1]}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const endP=s=>/[.!?:;]["')]*$/.test(s)?s:s+".";
+
+function build(){
+  const fmt=S.fmt,base=$("base").value.trim();
+  const items=[...sel.values()].sort((a,b)=>a.order-b.order);
+  const cats=Object.fromEntries(CATS.map(c=>[c.id,c]));
+  const phr=[],leadGroups=new Map(),sents=[];
+  for(const s of items){const c=cats[s.cat],t=fill(s.text,s.vals);
+    if(c.kind=="phrase")phr.push(t);
+    else if(c.kind=="lead"){if(!leadGroups.has(c.id))leadGroups.set(c.id,[]);leadGroups.get(c.id).push(t)}
+    else sents.push(t)}
+  const leadOf=id=>(S.leads[id]??cats[id].lead).trim();
+  if(fmt=="bullets"){
+    const out=[];if(base)out.push(phr.length?base.replace(/[,;]$/,"")+(/[.!?:]$/.test(base)?"":":"):endP(base.replace(/,$/,"")));
+    phr.forEach(p=>out.push("- "+p));
+    for(const[id,ts]of leadGroups){const l=leadOf(id);ts.forEach(t=>out.push("- "+endP(l?l+" "+t:cap(t))))}
+    sents.forEach(t=>out.push("- "+endP(cap(t))));
+    return out.join("\n");
+  }
+  const parts=[];
+  if(phr.length){
+    if(!base)parts.push(endP(cap(listJoin(phr))));
+    else if(/,$/.test(base))parts.push(endP(base+" "+listJoin(phr,true)));
+    else if(/[.!?]$/.test(base))parts.push(base,endP(cap(listJoin(phr))));
+    else parts.push(endP(base+" "+listJoin(phr)));
+  }else if(base)parts.push(endP(base.replace(/,$/,"")));
+  for(const[id,ts]of leadGroups){const l=leadOf(id),j=listJoin(ts);parts.push(endP(l?l+" "+j:cap(j)))}
+  sents.forEach(t=>parts.push(endP(cap(t))));
+  return parts.join(fmt=="lines"?"\n":" ");
+}
+
+function refresh(){
+  const text=build();$("out").value=text;
+  const b=(text.match(/___/g)||[]).length;$("blanks").textContent=b?`${b} blank${b>1?"s":""} still to fill in (shown as ___).`:"";
+  document.querySelectorAll("details.cat").forEach(d=>{let n=0;for(const k of sel.keys())if(catOf(k)==d.dataset.cat)n++;d.querySelector(".count").textContent=n||""});
+  document.querySelectorAll(".it").forEach(r=>{const on=sel.has(r.dataset.key);r.classList.toggle("on",on);r.querySelector("input[type=checkbox]").checked=on});
+  filter();
+}
+
+function filter(){
+  const q=$("q").value.trim().toLowerCase(),only=$("onlyOn").checked;let any=false;
+  document.querySelectorAll("details.cat").forEach(d=>{let n=0;
+    d.querySelectorAll(".it").forEach(r=>{const ok=(!q||r.dataset.search.includes(q))&&(!only||sel.has(r.dataset.key));r.classList.toggle("hide",!ok);if(ok)n++});
+    d.querySelectorAll("h3").forEach(h=>{const g=h.nextElementSibling;h.classList.toggle("hide",!!g&&![...g.children].some(r=>!r.classList.contains("hide")))});
+    d.classList.toggle("hide",(q||only)&&!n);if((q||only)&&n)d.open=true;if(n||!(q||only))any=true});
+  $("none").classList.toggle("hide",any);
+}
+
+// events
+const cats=$("cats");
+cats.addEventListener("change",e=>{if(e.target.type=="checkbox")toggle(e.target.closest(".it"),e.target.checked)});
+cats.addEventListener("click",e=>{
+  const row=e.target.closest(".it");
+  if(e.target.classList.contains("del")){const c=catOf(row.dataset.key),t=row.dataset.key.slice(c.length+1);
+    S.mine[c]=(S.mine[c]||[]).filter(x=>x!==t);sel.delete(row.dataset.key);save();render();return}
+  if(row&&e.target.classList.contains("txt")||e.target.classList.contains("slot")){const r=e.target.closest(".it");toggle(r,!sel.has(r.dataset.key))}
+});
+cats.addEventListener("input",e=>{
+  if(e.target.classList.contains("fill")){const s=sel.get(e.target.closest(".it").dataset.key);s.vals[+e.target.dataset.i]=e.target.value;e.target.size=Math.max(10,e.target.value.length+2);refresh()}
+  else if(e.target.dataset.lead){S.leads[e.target.dataset.lead]=e.target.value;save();refresh()}
+});
+cats.addEventListener("submit",e=>{e.preventDefault();const inp=e.target.querySelector("input"),t=inp.value.trim().replace(/\.\.\./g,"…");if(!t)return;
+  const c=e.target.closest("details").dataset.cat;S.mine[c]=S.mine[c]||[];if(!S.mine[c].includes(t))S.mine[c].push(t);save();render();
+  const row=[...document.querySelectorAll(".it")].find(r=>r.dataset.key==c+"|"+t);if(row){toggle(row,true);row.scrollIntoView({block:"nearest"})}});
+cats.addEventListener("toggle",e=>{if(e.target.matches("details.cat")&&!$("q").value&&!$("onlyOn").checked){S.open[e.target.dataset.cat]=e.target.open;save()}},true);
+$("base").value=S.base;$("fmt").value=S.fmt;
+$("base").oninput=e=>{S.base=e.target.value;save();refresh()};
+$("resetBase").onclick=()=>{$("base").value=S.base=DEFAULT_BASE;save();refresh()};
+$("fmt").onchange=e=>{S.fmt=e.target.value;save();refresh()};
+$("q").oninput=filter;$("onlyOn").onchange=filter;
+$("openAll").onclick=()=>document.querySelectorAll("details.cat").forEach(d=>{d.open=true;S.open[d.dataset.cat]=true});
+$("closeAll").onclick=()=>document.querySelectorAll("details.cat").forEach(d=>{d.open=false;S.open[d.dataset.cat]=false});
+// Start fresh: untick everything, empty the blanks and the search. The opening stays (its Default button resets it).
+// Undo puts the last note's ticks back for a few seconds.
+let undoSel=null,undoT=0;
+function startFresh(){
+  if(!sel.size&&!$("q").value&&!$("onlyOn").checked)return;
+  undoSel=new Map([...sel].map(([k,v])=>[k,{...v,vals:[...v.vals]}]));
+  sel.clear();$("q").value="";$("onlyOn").checked=false;render();window.scrollTo({top:0,behavior:"smooth"});
+  const m=$("copied");m.innerHTML='Started fresh. <button class="btn quiet" id="undo" style="padding:2px 8px">Undo</button>';
+  $("undo").onclick=()=>{if(undoSel){undoSel.forEach((v,k)=>sel.set(k,v));undoSel=null;render()}m.textContent=""};
+  clearTimeout(undoT);undoT=setTimeout(()=>{undoSel=null;m.textContent=""},8000);
+}
+$("clear").onclick=startFresh;$("clear2").onclick=startFresh;
+$("copy").onclick=async()=>{const t=$("out").value;try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied"}catch(e){$("out").select();document.execCommand("copy");$("copied").textContent="Copied"}
+  setTimeout(()=>$("copied").textContent="",2000)};
+$("stressors").innerHTML=STRESSORS.map(s=>`<option value="${esc(s)}">`).join("");
+render();
+
+const ts=document.getElementById("themeSel");
+ts.value=document.documentElement.dataset.theme||"auto";
+ts.onchange=e=>{const t=e.target.value;if(t=="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+ try{localStorage.setItem("theme",t)}catch(err){}
+};
+</script>
+</body>
+</html>
