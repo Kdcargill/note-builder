@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Note Builder v1.0.0, built 2026-12-13. One file, works offline. -->
+<!-- Note Builder v1.1.0, built 2026-12-13. One file, works offline. -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,12 +144,18 @@ h1 { font-size: 28px; margin: 0; font-weight: 680; letter-spacing: -0.015em; }
 .app-top .name { font-weight: 680; font-size: 16px; }
 .app-top .ver { font-size: 12px; color: var(--text-secondary); }
 .app-top .spacer { flex: 1; }
+.app-top { flex-wrap: wrap; } .app-top .btn { white-space: nowrap; }
 .app-top select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text-primary); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 #howto { max-width: 1100px; margin: 16px auto 0; }
 #howto ul { margin: 6px 0 0; padding-left: 20px; } #howto li { margin: 4px 0; }
-@media (max-width: 820px) { .app-top { padding: 10px 16px; } #howto { margin: 12px 16px 0; } }
+#upd { max-width: 1100px; margin: 16px auto 0; border-color: var(--accent); }
+#upd .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#upd .grow { flex: 1; min-width: 220px; }
+#upd .opt { display: block; margin-top: 8px; font-size: 12.5px; color: var(--text-secondary); }
+#upd .path { font-family: Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+@media (max-width: 820px) { .app-top { padding: 10px 16px; } #howto, #upd { margin: 12px 16px 0; } }
 
 </style>
 <script>
@@ -205,8 +211,9 @@ details.cat[open]>summary::before{transform:rotate(90deg)}
 </head>
 <body>
 <header class="app-top">
-  <span class="name">Note Builder</span><span class="ver">v1.0.0</span>
+  <span class="name">Note Builder</span><span class="ver">v1.1.0</span>
   <span class="spacer"></span>
+  <button class="btn quiet" id="updBtn">Check for updates</button>
   <button class="btn quiet" id="howBtn" aria-expanded="false" aria-controls="howto">How it works</button>
   <label><span class="vh">Color theme</span>
     <select id="themeSel" aria-label="Color theme">
@@ -224,10 +231,108 @@ details.cat[open]>summary::before{transform:rotate(90deg)}
     <li><b>Blanks:</b> ticking an item with a blank opens a small box. Anything left empty shows as ___.</li>
     <li><b>Copy note</b>, paste it into your records, then <b>Start fresh</b> for the next one (Undo appears for a few seconds).</li>
     <li><b>Add your own</b> items at the bottom of any category (type ... for a blank).</li>
-    <li><b>Private:</b> this file never connects to the internet. Your opening, Starts with boxes and own items are saved in this browser on this PC; ticks and blanks are never saved. Don't put client names in your own items.</li>
+    <li><b>Updates:</b> when the app opens it asks GitHub whether there's a newer version, and offers <b>Update now</b>. The first time, choose your NoteBuilder.html file in the box that opens so the update can replace it; after that, updating takes one click. <b>Check for updates</b> (top) checks any time.</li>
+    <li><b>Private:</b> the only thing this file ever does online is that update check; nothing you type leaves your computer. Your opening, Starts with boxes and own items are saved in this browser on this PC; ticks and blanks are never saved. Don't put client names in your own items.</li>
   </ul>
 </div>
+<div class="card hide" id="upd" role="status" aria-live="polite">
+  <div class="row"><span id="updMsg" class="grow"></span>
+    <button class="btn primary hide" id="updGo">Update now</button>
+    <a class="btn quiet hide" id="updNotes" target="_blank" rel="noopener">What's new</a>
+    <button class="btn quiet" id="updX">Close</button></div>
+  <label class="opt"><input type="checkbox" id="updAuto"> Check for updates when the app opens</label>
+</div>
 <script>
+// Updates: the app asks GitHub for the latest release when it opens (unless turned off) and on "Check for updates".
+// "Update now" downloads that release's NoteBuilder.html and writes it over this file (Chrome/Edge: the person picks the
+// file once and the choice is remembered), then reopens it. Other browsers get the new file as a download instead.
+(function(){
+var REPO="Kdcargill/note-builder", VER="1.1.0", KEY="noteBuilder.update";
+function el(i){return document.getElementById(i)}
+var box=el("upd"),msg=el("updMsg"),go=el("updGo"),notes=el("updNotes"),auto=el("updAuto");
+var st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+if(st.auto===undefined)st.auto=true;
+auto.checked=st.auto;auto.onchange=function(){st.auto=auto.checked;save()};
+function num(v){return String(v).replace(/^v/,"")}
+function cmp(a,b){a=num(a).split(".").map(Number);b=num(b).split(".").map(Number);
+  for(var i=0;i<3;i++){var d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
+function here(){try{return decodeURIComponent(location.pathname).replace(/^\/(?=[A-Za-z]:)/,"")}catch(e){return location.pathname}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var hideT=0;
+function show(html,canUpdate,notesUrl){clearTimeout(hideT);msg.innerHTML=html;box.classList.remove("hide");
+  go.classList.toggle("hide",!canUpdate);notes.classList.toggle("hide",!notesUrl);if(notesUrl)notes.href=notesUrl}
+function hide(){box.classList.add("hide")}
+el("updX").onclick=hide;
+
+var latest=null,newText=null,note="";
+function getFile(rel){
+  if(newText)return Promise.resolve(newText);
+  return fetch("https://raw.githubusercontent.com/"+REPO+"/"+rel.tag_name+"/NoteBuilder.html",{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("the download failed ("+r.status+")");return r.text()})
+    .then(function(t){if(t.indexOf("<!-- Note Builder v"+num(rel.tag_name)+",")<0)throw new Error("the download didn't look right");return newText=t});
+}
+function check(manual){
+  if(manual)show("Checking for updates&hellip;");
+  return fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){if(!r.ok)throw new Error("GitHub answered "+r.status);return r.json()})
+    .then(function(rel){
+      if(cmp(rel.tag_name,VER)>0){latest=rel;newText=null;
+        show(note||"<b>Version "+esc(num(rel.tag_name))+" is available.</b> You have "+VER+".",true,rel.html_url);note="";
+        getFile(rel).catch(function(){});   // fetch it now so Update now can open the file box straight away
+      }else if(manual){show("You have the latest version ("+VER+").");hideT=setTimeout(hide,4000)}
+    })
+    .catch(function(e){if(manual)show("Couldn't check for updates. Are you online? ("+esc(e.message)+")")});
+}
+el("updBtn").onclick=function(){check(true)};
+
+// The chosen file is remembered (Chrome/Edge keep file handles in IndexedDB) so later updates need only a yes.
+function db(mode,fn){return new Promise(function(res,rej){var o=indexedDB.open("noteBuilder",1);
+  o.onupgradeneeded=function(){o.result.createObjectStore("kv")};o.onerror=function(){rej(o.error)};
+  o.onsuccess=function(){var tx,q;try{tx=o.result.transaction("kv",mode);q=fn(tx.objectStore("kv"))}catch(e){rej(e);return}
+    tx.oncomplete=function(){res(q&&q.result)};tx.onerror=function(){rej(tx.error)}}})}
+function getHandle(){return db("readonly",function(s){return s.get("file")}).catch(function(){return null})}
+function setHandle(h){return db("readwrite",function(s){return h?s.put(h,"file"):s.delete("file")}).catch(function(){})}
+
+go.onclick=async function(){
+  if(!latest)return;
+  var v=num(latest.tag_name);go.disabled=true;
+  try{
+    var text=await getFile(latest);
+    if(window.showSaveFilePicker){
+      var h=await getHandle();
+      if(h){try{if(await h.requestPermission({mode:"readwrite"})!=="granted")h=null}catch(e){h=null}}
+      if(!h){
+        show("Choose the Note Builder file you're using now, so the update can replace it:<br><span class=path>"+esc(here())+"</span>",true,latest.html_url);
+        h=await window.showSaveFilePicker({suggestedName:"NoteBuilder.html",types:[{description:"Note Builder",accept:{"text/html":[".html"]}}]});
+        await setHandle(h);
+      }
+      var w=await h.createWritable();await w.write(text);await w.close();
+      st.expect=v;save();
+      show("Updated to "+v+". Reopening&hellip;");setTimeout(function(){location.reload()},900);
+    }else{
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/html"}));a.download="NoteBuilder.html";
+      document.body.appendChild(a);a.click();a.remove();
+      show("Downloaded version "+v+". Put it in place of your current file (<span class=path>"+esc(here())+"</span>), then open it.",false,latest.html_url);
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError")show("Update cancelled. Version "+v+" is still available.",true,latest.html_url);
+    else show("Couldn't update: "+esc(e&&e.message||e)+". You can also download it from the release page.",true,latest.html_url);
+  }
+  go.disabled=false;
+};
+
+// After an update this page reopens: say so, or explain if the new version went to a different file.
+if(st.expect){
+  if(cmp(st.expect,VER)>0){
+    note="Version "+esc(st.expect)+" was saved to a different file than this one. Open that file, or press <b>Update now</b> and choose this one:<br><span class=path>"+esc(here())+"</span>";
+    show(note);
+    setHandle(null);
+  }else show("Updated to version "+VER+".",false,"https://github.com/"+REPO+"/releases/tag/v"+VER),hideT=setTimeout(hide,8000);
+  delete st.expect;save();
+}
+if((st.auto||note)&&/^https?:|^file:/.test(location.protocol))check(false);
+})();
 document.getElementById("howBtn").onclick=function(){var h=document.getElementById("howto"),open=h.classList.toggle("hide")===false;
   this.setAttribute("aria-expanded",open)};
 </script>
