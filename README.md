@@ -5,12 +5,48 @@ phrases sorted into therapy categories, and copy the finished note.
 
 ## Get it
 
-1. **[Download NoteBuilder.html](https://github.com/Kdcargill/note-builder/releases/latest/download/NoteBuilder.html)**
-   (the latest version, from [Releases](https://github.com/Kdcargill/note-builder/releases)).
-2. Double-click **NoteBuilder.html**. It opens in your web browser (Chrome or Edge work best).
-3. Optional: keep it somewhere it stays, like Documents, and pin a shortcut to it.
+**[Download NoteBuilder.html](https://github.com/Kdcargill/note-builder/releases/latest/download/NoteBuilder.html)**
+(always the latest version). No install and no account. It's one file that opens in your web browser, works offline,
+and only goes online to check for updates.
 
-No install and no account. It works offline; the only thing it does online is check for updates.
+### Step by step (Windows, about 5 minutes)
+
+**1. Download it.** Click the **Download NoteBuilder.html** link above. Your browser saves the file in your
+**Downloads** folder; you'll see it appear at the top right of the browser window.
+- If the browser says the file "isn't commonly downloaded" or asks whether to keep it, click the **...** next to the
+  message and choose **Keep** (then **Keep anyway** if it asks again). It's a plain web page, not a program.
+
+**2. Move it to Documents.** This gives it a permanent home, so your settings and updates stay with it. Do this before
+you start using it.
+1. Open **File Explorer**: click the yellow folder icon on the taskbar at the bottom of the screen, or press the
+   **Windows key** and **E** together.
+2. Click **Downloads** in the list on the left.
+3. Right-click **NoteBuilder.html** and choose **Cut** (the scissors icon).
+4. Click **Documents** in the list on the left.
+5. Right-click an empty spot in the folder and choose **Paste** (the clipboard icon).
+
+**3. Open it.** Double-click **NoteBuilder.html** in Documents. It opens in your web browser.
+- If Windows asks which app to use, choose **Google Chrome** or **Microsoft Edge** and click **Always**. (Chrome and
+  Edge work best, because they can update the app for you.)
+
+**4. Make it easy to find next time.** Pick one:
+- **Desktop shortcut:** in Documents, right-click **NoteBuilder.html**, choose **Show more options**, then
+  **Send to** > **Desktop (create shortcut)**. From now on, double-click it on your desktop.
+- **Bookmark:** with the app open in your browser, press **Ctrl** and **D** together, then click **Done**.
+
+**5. Your first update.** When a new version comes out, a message at the top of the app says so. Click **Update now**.
+1. A save window opens. Click **Documents** on the left, click **NoteBuilder.html**, and click **Save**.
+2. When it asks whether to replace the file, click **Yes**.
+3. The app reopens on the new version. Next time it's just one click; the browser may ask once to allow it (click
+   **Allow** or **Save changes**).
+
+**If something goes wrong**
+- **It opened in Notepad or another app:** right-click the file, choose **Open with** > **Choose another app**, pick
+  Chrome or Edge, tick **Always use this app**, and click **OK**.
+- **My opening or own items disappeared:** the file was moved or opened in a different browser. Move it back, or set them
+  up again (they're saved per file and per browser).
+- **The update saved somewhere else:** the app tells you when it reopens. Click **Update now** again and choose the
+  NoteBuilder.html in Documents.
 
 ## Use it
 
